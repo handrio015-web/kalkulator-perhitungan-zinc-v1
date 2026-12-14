@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Pemakaian CRC & Zinc (ZN)</title>
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CRC Zinc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0284c7, #1e3a8a);
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 750;
+      line-height: 1.2;
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .logo-box {
+      background: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo-box img {
+      height: 28px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 24px;
+      padding: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 1.45rem;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-right {
+        align-items: flex-start;
+      }
+    }
+
+    .panel {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .unit-select {
+      width: 125px;
+      flex-shrink: 0;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #334155;
+    }
+
+    .btn-excel {
+      background: var(--success);
+      color: #06281e;
+      font-weight: 700;
+    }
+
+    .btn-excel:hover {
+      background: #34d399;
+    }
+
+    /* KARTU HASIL UTAMA */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .kpi-card.highlight-zn {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+
+    .kpi-card.highlight-cr {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(30, 58, 138, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .kpi-card.highlight-dross {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .kpi-info .kpi-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-info .kpi-sub {
+      font-size: 0.76rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .kpi-card.highlight-cr .kpi-value {
+      color: var(--accent);
+    }
+
+    .kpi-card.highlight-zn .kpi-value {
+      color: var(--success);
+    }
+
+    .kpi-card.highlight-dross .kpi-value {
+      color: var(--warning);
+    }
+
+    .formula-note {
+      margin-top: 6px;
+      padding: 11px 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.79rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .history-section {
+      padding: 0 24px 24px 24px;
+    }
+
+    .rekap-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .rekap-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .rekap-status {
+      font-size: 0.8rem;
+      color: var(--success);
+      margin-bottom: 10px;
+      min-height: 18px;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: var(--card-2);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      background: #172033;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+    .row-actions { display:flex; justify-content:center; gap:6px; white-space:nowrap; }
+    .btn-edit { background:#2563eb; color:#fff; padding:6px 10px; font-size:.78rem; }
+    .btn-row-save { background:#10b981; color:#052e22; padding:6px 10px; font-size:.78rem; }
+    .btn-row-cancel { background:#475569; color:#fff; padding:6px 10px; font-size:.78rem; }
+    .edit-cell { width:100%; min-width:85px; padding:7px 8px; font-size:.82rem; }
+    .auto-calc-cell { font-weight:700; padding:8px 10px; border-radius:8px; background:rgba(15, 23, 42, 0.55); border:1px solid rgba(51, 65, 85, 0.8); }
+    @media (max-width: 600px) { th, td { padding:8px 9px; } .row-actions { flex-direction:column; } }
+  
+/* Mobile app enhancements */
+html { -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+body { padding:12px; }
+button, input, select { touch-action:manipulation; }
+button { min-height:44px; }
+input, select { min-height:46px; font-size:16px; }
+:focus-visible { outline:3px solid #7dd3fc; outline-offset:2px; }
+.logo-box img { max-width:145px; }
+@media(max-width:768px) {
+ body { padding:0; display:block; }
+ .container { max-width:none; border:0; border-radius:0; box-shadow:none; min-height:100dvh; }
+ .header { padding:18px 16px; align-items:flex-start; }
+ .header h1 { font-size:1.35rem; }
+ .grid { padding:14px; gap:14px; }
+ .panel { padding:16px; }
+ .history-section { padding:0 14px 24px; }
+ .kpi-card { flex-wrap:wrap; }
+ .kpi-value { font-size:1.2rem; white-space:normal; overflow-wrap:anywhere; }
+ .rekap-header { align-items:stretch; }
+ .rekap-actions { width:100%; }
+ .rekap-actions button { flex:1; }
+ .history-section table { min-width:850px; }
+ .history-section .panel > div[style*="overflow-x:auto"] { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+ .btn-group { flex-wrap:wrap; }
+ .btn-group button { flex:1 1 125px; }
+ .unit-select { width:116px; }
+}
+@media(max-width:380px) {
+ .header { gap:10px; }
+ .header h1 { font-size:1.15rem; }
+ .header-right { width:100%; flex-direction:column; align-items:flex-end; justify-content:flex-start; }
+ .input-row { gap:6px; }
+ .unit-select { width:105px; }
+ .panel { padding:13px; }
+}
+.brand-banner { background:#fff; padding:12px 24px; display:flex; align-items:center; justify-content:center; }
+.brand-banner img { width:min(100%,430px); height:auto; display:block; }
+@media(max-width:768px) { .brand-banner {padding:10px 18px;} .brand-banner img {width:min(100%,330px);} }
+/* FUMIRA logo above CGL badge, top right on all screens */
+.header {align-items:flex-start;}
+.header-right {margin-left:auto; flex-shrink:0; align-items:flex-end; gap:10px;}
+.header-right .logo-box {padding:8px 10px; max-width:min(42vw,260px);}
+.header-right .logo-box img {width:100%;height:auto;max-width:240px;max-height:75px;object-fit:contain;}
+.header-right .badge {text-align:center;}
+@media(max-width:768px){.header-right {width:auto; margin-left:auto; flex-direction:column; align-items:flex-end;} .header h1{max-width:60vw;} .header-right .logo-box {max-width:36vw;} .header-right .logo-box img {max-width:155px;} .header-right .badge{max-width:36vw;white-space:normal;}}
+@media(max-width:400px){.header {gap:8px;} .header h1 {font-size:1.1rem;max-width:54vw;} .header-right .logo-box {max-width:38vw;padding:5px;} .header-right .badge{font-size:.65rem;padding:5px 7px;max-width:38vw;}}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Kalkulator Pemakaian CRC & Zinc (ZN)</h1>
+    </div>
+    <div class="header-right">
+      <div class="logo-box" title="FUMIRA">
+        <img src="data:image/jpeg;base64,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" alt="FUMIRA" onerror="this.style.display='none';this.parentElement.textContent='FUMIRA';this.parentElement.style.color='#0f172a'" />
+      </div>
+      <div class="badge">CGL / Galvanizing Line</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- PANEL INPUT -->
+    <div class="panel">
+      <div class="panel-title">Input Data Produksi</div>
+
+      <div class="form-group">
+        <label for="calcBasis">Basis Berat Input</label>
+        <select id="calcBasis">
+          <option value="gi_target" selected>Target Berat Jadi GI Coil (Total GI = CR + ZN)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="prodWeight">Berat yang Akan Diproduksi</label>
+        <div class="input-row">
+          <input type="text" id="prodWeight" class="num-input" data-decimals="3" data-grouping="true" value="" placeholder="Contoh: 1,254.890" />
+          <select id="weightUnit" class="unit-select">
+            <option value="kg" selected>Kg</option>
+            <option value="ton">Ton</option>
+          </select>
+        </div>
+        <div class="hint">Format: koma (,) untuk ribuan, titik (.) untuk desimal. Contoh: 1,254.890</div>
+      </div>
+
+      <div class="form-group">
+        <label for="thickness">Thickness (mm)</label>
+        <div class="input-row">
+          <input type="text" id="thickness" class="num-input" data-decimals="2" data-grouping="false" value="" placeholder="Contoh: 0.20" />
+          <select disabled class="unit-select">
+            <option>mm</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="width">Width (mm)</label>
+        <div class="input-row">
+          <input type="text" id="width" class="num-input" data-decimals="0" data-grouping="false" value="" placeholder="Contoh: 1219" />
+          <select disabled class="unit-select">
+            <option>mm</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="coating">Coating (g/m²)</label>
+        <div class="input-row">
+          <input type="text" id="coating" class="num-input" data-decimals="0" data-grouping="false" value="" placeholder="Contoh: 100" />
+          <select id="coatingSide" class="unit-select">
+            <option value="2sides" selected>g/m² (2 Sisi)</option>
+            <option value="1side">g/m² (1 Sisi)</option>
+          </select>
+        </div>
+        <div class="hint">Contoh: Z100 = 100 g/m² total 2 sisi (atas + bawah)</div>
+      </div>
+
+      <div class="form-group">
+        <label for="density">Berat Jenis Baja CR (g/cm³)</label>
+        <div class="input-row">
+          <input type="text" id="density" class="num-input" data-decimals="2" data-grouping="false" value="7.85" placeholder="7.85" />
+          <select disabled class="unit-select">
+            <option>g/cm³</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group"><label for="drossFactor">Faktor Zinc Include Dross (default 1.17)</label><input id="drossFactor" type="number" min="1" max="2" step="0.01" value="1.17"><div class="hint">Asumsi konsumsi zinc, bukan hasil pengukuran aktual.</div></div>
+        <div class="btn-group">
+        <button type="button" class="btn-primary" id="btnSaveRekap">+ Simpan ke Rekap</button>
+        <button type="button" class="btn-secondary" id="btnResetForm">Reset</button>
+      </div>
+    </div>
+
+    <!-- PANEL HASIL OUTPUT -->
+    <div class="panel">
+      <div class="panel-title">Hasil Perhitungan Produksi</div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card highlight-cr">
+          <div class="kpi-info">
+            <div class="kpi-title">CRC USE (kg)</div>
+            <div class="kpi-sub">Berat bersih baja CR di dalam target GI Coil</div>
+          </div>
+          <div class="kpi-value" id="resGiCrKg">0.000 kg</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <div class="kpi-title">COATING</div>
+            <div class="kpi-sub" id="coatingSubText">Sesuai inputan (Total 2 sisi)</div>
+          </div>
+          <div class="kpi-value" style="color: #f8fafc;" id="resCoatingDisplay">0 g/m²</div>
+        </div>
+
+        <div class="kpi-card highlight-zn">
+          <div class="kpi-info">
+            <div class="kpi-title">ZINC YANG DIPAKAI ZN (kg)</div>
+            <div class="kpi-sub" id="znTonSub">Setara 0.0000 Ton ZN</div>
+          </div>
+          <div class="kpi-value" id="resZincZnKg">0.000 kg</div>
+        </div>
+
+        <div class="kpi-card highlight-dross">
+          <div class="kpi-info">
+            <div class="kpi-title">ZINC YANG DIPAKAI INCLUDE DROSS (KG)</div>
+            <div class="kpi-sub" id="znDrossTonSub">Zinc Used (kg) × 1.17 | Setara 0.0000 Ton</div>
+          </div>
+          <div class="kpi-value" id="resZincDrossKg">0.000 kg</div>
+        </div>
+      </div>
+
+      <div class="formula-note">
+        <strong>Catatan Rumus (Basis Target GI Coil = CR + ZN):</strong><br />
+        • Massa Baja / m² = Thickness<sub>mm</sub> × Density (7.85 g/cm³)<br />
+        • Massa Zinc / m² = Coating Total (g/m²) ÷ 1,000<br />
+        • Luas Strip (m²) = Target GI (kg) ÷ (Massa Baja/m² + Massa Zinc/m²)<br />
+        • CRC Used (kg) = Luas Strip × Massa Baja/m² &nbsp;|&nbsp; Zinc Used (kg) = Luas Strip × Massa Zinc/m²<br />
+        • Zinc Include Dross (kg) = Zinc Used (kg) × faktor dross (dapat diubah)
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL REKAP -->
+  <div class="history-section" id="rekapSection">
+    <div class="panel">
+      <div class="rekap-header">
+        <div class="panel-title" style="margin:0; border:none;">Rekap Hasil Produksi GI & ZN</div>
+        <div class="rekap-actions">
+          <button type="button" class="btn-excel" style="padding:6px 14px; font-size:0.8rem;" id="btnExportExcel">Export XLSX</button>
+          <button type="button" class="btn-secondary" id="btnBackup">Backup JSON</button>
+          <button type="button" class="btn-secondary" id="btnRestore">Restore JSON</button><input type="file" id="restoreFile" accept=".json,application/json" hidden>
+          <button type="button" class="btn-secondary" style="padding:6px 12px; font-size:0.8rem;" id="btnClearLog">Hapus Rekap</button>
+        </div>
+      </div>
+      <div class="rekap-status" id="rekapStatus"></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Size</th>
+              <th class="text-right">Coating</th>
+              <th class="text-right">Qty Order</th>
+              <th class="text-right">CRC Used</th>
+              <th class="text-right">Zinc Used</th>
+              <th class="text-right">Zinc Include Dross</th>
+              <th style="text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="logBody">
+            <tr>
+              <td colspan="7" style="text-align:center; color:#64748b;">Belum ada data disimpan. Klik "+ Simpan ke Rekap".</td>
+            </tr>
+          </tbody>
+          <tfoot id="logFoot" style="display:none; background:#172033; font-weight:700;">
+            <tr>
+              <td style="color:#38bdf8;">TOTAL REKAP</td>
+              <td></td>
+              <td class="text-right" id="sumQtyOrder" style="color:#f8fafc;">0.000 kg</td>
+              <td class="text-right" id="sumCrKg" style="color:#38bdf8;">0.000 kg</td>
+              <td class="text-right" id="sumZnKg" style="color:#10b981;">0.000 kg</td>
+              <td class="text-right" id="sumZnDrossKg" style="color:#f59e0b;">0.000 kg</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'fumira_rekap_crc_zinc_no_cost_v2';
+  let DROSS_FACTOR = 1.17;
+  const inputs = [
+    'calcBasis',
+    'prodWeight',
+    'weightUnit',
+    'thickness',
+    'width',
+    'coating',
+    'coatingSide',
+    'density'
+  ];
+
+  let logs = [];
+  let latestCalc = null;
+
+  function formatNumber(num, dec = 3, useGrouping = true) {
+    if (isNaN(num) || !isFinite(num)) num = 0;
+    return num.toLocaleString('en-US', {
+      minimumFractionDigits: dec,
+      maximumFractionDigits: dec,
+      useGrouping: useGrouping
+    });
+  }
+
+  function parseFormattedNumber(str) {
+    if (!str) return 0;
+    const cleaned = String(str).replace(/,/g, '').trim();
+    if (!/^(?:\d+\.?\d*|\.\d+)$/.test(cleaned)) return NaN;
+    const val = parseFloat(cleaned);
+    return Number.isFinite(val) ? val : NaN;
+  }
+
+  function formatInputOnBlur(el) {
+    if (el.value.trim() === '') return;
+    const val = parseFormattedNumber(el.value);
+    const dec = parseInt(el.getAttribute('data-decimals') || '2', 10);
+    const useGrouping = el.getAttribute('data-grouping') === 'true';
+    el.value = formatNumber(val, dec, useGrouping);
+  }
+
+  function sanitizeNumericInput(el) {
+    let val = el.value.replace(/[^0-9.,]/g, '');
+    const parts = val.split('.');
+    if (parts.length > 2) {
+      val = parts[0] + '.' + parts.slice(1).join('');
+    }
+    el.value = val;
+  }
+
+  function persistLogs() {
+    const cleanLogs = logs.map(({ _editing, ...rest }) => rest);
+    window.__fumiraRekapLogsNoCost = cleanLogs;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanLogs));
+    } catch (e) {
+      // Abaikan jika browser memblokir localStorage pada mode file://
+    }
+  }
+
+  function loadLogs() {
+    if (Array.isArray(window.__fumiraRekapLogsNoCost)) {
+      logs = window.__fumiraRekapLogsNoCost.map(item => ({
+        ...item,
+        znDrossKg: Number(item.znDrossKg) || ((Number(item.znKg) || 0) * DROSS_FACTOR)
+      }));
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('fumira_rekap_crc_zinc_no_cost_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          logs = parsed.map(item => ({
+            ...item,
+            znDrossKg: Number(item.znDrossKg) || ((Number(item.znKg) || 0) * DROSS_FACTOR)
+          }));
+        }
+      }
+    } catch (e) {
+      logs = [];
+    }
+  }
+
+  function computeGiBreakdown(qtyOrderKg, thickness, coatingGsm, density = 7.85) {
+    const safeDensity = density > 0 ? density : 7.85;
+    if (!(thickness > 0 && qtyOrderKg > 0 && coatingGsm >= 0)) {
+      return { crKg: 0, znKg: 0, znDrossKg: 0 };
+    }
+    const steelKgPerM2 = thickness * safeDensity;
+    const zincKgPerM2 = coatingGsm / 1000;
+    const totalPerM2 = steelKgPerM2 + zincKgPerM2;
+    if (!(totalPerM2 > 0)) {
+      return { crKg: 0, znKg: 0, znDrossKg: 0 };
+    }
+    const areaM2 = qtyOrderKg / totalPerM2;
+    const crKg = areaM2 * steelKgPerM2;
+    const znKg = areaM2 * zincKgPerM2;
+    return {
+      crKg,
+      znKg,
+      znDrossKg: znKg * DROSS_FACTOR
+    };
+  }
+
+  function parseSizeParts(sizeStr) {
+    const parts = String(sizeStr || '').replace(/\s*mm\s*$/i, '').split(/[×x]/i).map(v => v.trim());
+    const tNum = parseFloat(parts[0]);
+    const wNum = parseFloat(parts[1]);
+    return {
+      thicknessStr: parts[0] || '',
+      widthStr: parts[1] || '',
+      thickness: isNaN(tNum) ? 0 : tNum,
+      width: isNaN(wNum) ? 0 : wNum
+    };
+  }
+
+  function calculate() {
+    const rawWeight = parseFormattedNumber(document.getElementById('prodWeight').value);
+    const weightUnit = document.getElementById('weightUnit').value;
+    const thickness = parseFormattedNumber(document.getElementById('thickness').value);
+    const widthMm = parseFormattedNumber(document.getElementById('width').value);
+
+    const rawCoating = parseFormattedNumber(document.getElementById('coating').value);
+    const coatingSide = document.getElementById('coatingSide').value;
+    const density = parseFormattedNumber(document.getElementById('density').value);
+
+    const qtyOrderKg = weightUnit === 'ton' ? rawWeight * 1000 : rawWeight;
+    const totalCoatingGsm = coatingSide === '1side' ? rawCoating * 2 : rawCoating;
+
+    const { crKg: crWeightKg, znKg: znWeightKg, znDrossKg } = computeGiBreakdown(qtyOrderKg, thickness, totalCoatingGsm, density);
+
+    document.getElementById('resGiCrKg').textContent = `${formatNumber(crWeightKg, 3)} kg`;
+
+    document.getElementById('resCoatingDisplay').textContent = `${formatNumber(totalCoatingGsm, 0, false)} g/m²`;
+    document.getElementById('coatingSubText').textContent = coatingSide === '1side'
+      ? `Input ${formatNumber(rawCoating, 0, false)} g/m² × 2 sisi`
+      : `Sesuai inputan (${formatNumber(rawCoating, 0, false)} g/m²)`;
+
+    document.getElementById('resZincZnKg').textContent = `${formatNumber(znWeightKg, 3)} kg`;
+    document.getElementById('znTonSub').textContent = `Setara ${formatNumber(znWeightKg / 1000, 4)} Ton ZN`;
+
+    document.getElementById('resZincDrossKg').textContent = `${formatNumber(znDrossKg, 3)} kg`;
+    document.getElementById('znDrossTonSub').textContent = `Zinc Used (kg) × ${formatNumber(DROSS_FACTOR, 2, false)} | Setara ${formatNumber(znDrossKg / 1000, 4)} Ton`;
+
+    latestCalc = {
+      size: `${formatNumber(thickness, 2, false)} × ${formatNumber(widthMm, 0, false)} mm`,
+      coating: totalCoatingGsm,
+      qtyOrderKg: qtyOrderKg,
+      crKg: crWeightKg,
+      znKg: znWeightKg,
+      znDrossKg: znDrossKg,
+      density: density
+    };
+  }
+
+  function saveToLog() {
+    calculate();
+    const statusEl = document.getElementById('rekapStatus');
+
+    if (!validateProduction()) return;
+    if (!latestCalc || latestCalc.qtyOrderKg <= 0 || latestCalc.crKg <= 0) {
+      statusEl.style.color = '#f59e0b';
+      statusEl.textContent = 'Gagal menyimpan: pastikan Berat Target GI, Thickness (mm), dan Width (mm) terisi lebih dari 0.';
+      alert('Isi terlebih dahulu Berat yang Akan Diproduksi, Thickness (mm), dan Width (mm) dengan nilai lebih dari 0 sebelum menyimpan ke rekap.');
+      return;
+    }
+
+    logs.push({ ...latestCalc });
+    persistLogs();
+    renderLog();
+
+    statusEl.style.color = '#10b981';
+    statusEl.textContent = `Berhasil menyimpan item #${logs.length} (${latestCalc.size}) ke rekap.`;
+  }
+
+  function clearLog() {
+    if (!confirm("Hapus seluruh rekap? Buat backup terlebih dahulu.")) return;
+    logs = [];
+    persistLogs();
+    renderLog();
+    const statusEl = document.getElementById('rekapStatus');
+    statusEl.style.color = '#94a3b8';
+    statusEl.textContent = 'Data rekap telah dihapus.';
+  }
+
+  function updateEditRowPreview(row, item) {
+    if (!row || !item) return;
+    const thickness = Number(row.querySelector('[data-field="thickness"]')?.value);
+    const coating = Number(row.querySelector('[data-field="coating"]')?.value);
+    const qtyOrderKg = Number(row.querySelector('[data-field="qtyOrderKg"]')?.value);
+    const density = Number(item.density) || 7.85;
+
+    const { crKg, znKg, znDrossKg } = computeGiBreakdown(qtyOrderKg, thickness, coating, density);
+    const crPreviewEl = row.querySelector('[data-preview="crKg"]');
+    const znPreviewEl = row.querySelector('[data-preview="znKg"]');
+    const znDrossPreviewEl = row.querySelector('[data-preview="znDrossKg"]');
+
+    if (crPreviewEl) {
+      crPreviewEl.textContent = `${formatNumber(crKg, 3)} kg`;
+    }
+    if (znPreviewEl) {
+      znPreviewEl.textContent = `${formatNumber(znKg, 3)} kg`;
+    }
+    if (znDrossPreviewEl) {
+      znDrossPreviewEl.textContent = `${formatNumber(znDrossKg, 3)} kg`;
+    }
+  }
+
+  function renderLog() {
+    const tbody = document.getElementById('logBody');
+    const tfoot = document.getElementById('logFoot');
+
+    if (!Array.isArray(logs) || logs.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">Belum ada data disimpan. Klik "+ Simpan ke Rekap".</td></tr>`;
+      tfoot.style.display = 'none';
+      return;
+    }
+
+    let sumQtyOrder = 0;
+    let sumCr = 0;
+    let sumZn = 0;
+    let sumZnDross = 0;
+
+    tbody.innerHTML = logs.map((item, index) => {
+      const qtyOrder = Number(item.qtyOrderKg) || 0;
+      const crKg = Number(item.crKg) || 0;
+      const znKg = Number(item.znKg) || 0;
+      const znDrossKg = Number.isFinite(Number(item.znDrossKg)) ? Number(item.znDrossKg) : (znKg * DROSS_FACTOR);
+      sumQtyOrder += qtyOrder;
+      sumCr += crKg;
+      sumZn += znKg;
+      sumZnDross += znDrossKg;
+
+      if (item._editing) {
+        const parsedSize = parseSizeParts(item.size);
+        return `
+          <tr data-row="${index}">
+            <td>
+              <div style="display:flex;gap:4px;min-width:155px;">
+                <input class="edit-cell" data-field="thickness" type="number" min="0.01" step="0.01" value="${escapeAttr(parsedSize.thicknessStr)}" aria-label="Thickness">
+                <input class="edit-cell" data-field="width" type="number" min="1" step="1" value="${escapeAttr(parsedSize.widthStr)}" aria-label="Width">
+              </div>
+              <div class="hint">Thickness × Width (mm)</div>
+            </td>
+            <td class="text-right">
+              <input class="edit-cell" data-field="coating" type="number" min="0" step="1" value="${Number(item.coating) || 0}" aria-label="Coating">
+            </td>
+            <td class="text-right">
+              <input class="edit-cell" data-field="qtyOrderKg" type="number" min="0.001" step="0.001" value="${qtyOrder.toFixed(3)}" aria-label="Qty Order (kg)">
+            </td>
+            <td class="text-right">
+              <div class="auto-calc-cell" data-preview="crKg" style="color:#38bdf8;">${formatNumber(crKg, 3)} kg</div>
+              <div class="hint">Otomatis</div>
+            </td>
+            <td class="text-right">
+              <div class="auto-calc-cell" data-preview="znKg" style="color:#10b981;">${formatNumber(znKg, 3)} kg</div>
+              <div class="hint">Otomatis</div>
+            </td>
+            <td class="text-right">
+              <div class="auto-calc-cell" data-preview="znDrossKg" style="color:#f59e0b;">${formatNumber(znDrossKg, 3)} kg</div>
+              <div class="hint">Otomatis (× 1.17)</div>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn-row-save" data-action="save" data-index="${index}">Save</button>
+                <button type="button" class="btn-row-cancel" data-action="cancel" data-index="${index}">Cancel</button>
+              </div>
+            </td>
+          </tr>`;
+      }
+
+      return `
+        <tr>
+          <td>${escapeHtml(item.size || '')}</td>
+          <td class="text-right">${formatNumber(item.coating, 0, false)} g/m²</td>
+          <td class="text-right" style="font-weight:600; color:#f8fafc;">${formatNumber(qtyOrder, 3)} kg</td>
+          <td class="text-right" style="font-weight:600; color:#38bdf8;">${formatNumber(crKg, 3)} kg</td>
+          <td class="text-right" style="font-weight:700; color:#10b981;">${formatNumber(znKg, 3)} kg</td>
+          <td class="text-right" style="font-weight:700; color:#f59e0b;">${formatNumber(znDrossKg, 3)} kg</td>
+          <td><div class="row-actions"><button type="button" class="btn-edit" data-action="edit" data-index="${index}">Edit</button></div></td>
+        </tr>`;
+    }).join('');
+
+    document.getElementById('sumQtyOrder').textContent = `${formatNumber(sumQtyOrder, 3)} kg`;
+    document.getElementById('sumCrKg').textContent = `${formatNumber(sumCr, 3)} kg`;
+    document.getElementById('sumZnKg').textContent = `${formatNumber(sumZn, 3)} kg`;
+    document.getElementById('sumZnDrossKg').textContent = `${formatNumber(sumZnDross, 3)} kg`;
+    tfoot.style.display = 'table-footer-group';
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function escapeAttr(value) { return escapeHtml(value); }
+
+  function handleRekapInput(event) {
+    const inputEl = event.target.closest('input.edit-cell[data-field]');
+    if (!inputEl) return;
+    const row = inputEl.closest('tr[data-row]');
+    if (!row) return;
+    const index = Number(row.dataset.row);
+    if (!Number.isInteger(index) || !logs[index]) return;
+    updateEditRowPreview(row, logs[index]);
+  }
+
+  function handleRekapAction(event) {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const index = Number(button.dataset.index);
+    if (!Number.isInteger(index) || !logs[index]) return;
+    const action = button.dataset.action;
+
+    if (action === 'edit') {
+      logs.forEach((item, i) => item._editing = i === index);
+      renderLog();
+      return;
+    }
+    if (action === 'cancel') {
+      delete logs[index]._editing;
+      renderLog();
+      return;
+    }
+    if (action === 'save') {
+      const row = button.closest('tr');
+      const get = field => row.querySelector(`[data-field="${field}"]`).value.trim();
+      const thickness = Number(get('thickness'));
+      const width = Number(get('width'));
+      const coating = Number(get('coating'));
+      const qtyOrderKg = Number(get('qtyOrderKg'));
+      const density = Number(logs[index].density) || 7.85;
+
+      if (!(Number.isFinite(thickness) && Number.isFinite(width) && Number.isFinite(coating) && Number.isFinite(qtyOrderKg) && thickness > 0 && thickness <= 10 && width > 0 && width <= 3000 && coating >= 0 && coating <= 2000 && qtyOrderKg > 0 && qtyOrderKg <= 1e9)) {
+        alert('Periksa kembali data. Thickness, Width, dan Qty Order harus lebih dari 0; Coating tidak boleh negatif.');
+        return;
+      }
+
+      const { crKg, znKg, znDrossKg } = computeGiBreakdown(qtyOrderKg, thickness, coating, density);
+      logs[index] = {
+        size: `${formatNumber(thickness, 2, false)} × ${formatNumber(width, 0, false)} mm`,
+        coating,
+        qtyOrderKg,
+        crKg,
+        znKg,
+        znDrossKg,
+        density
+      };
+      persistLogs();
+      renderLog();
+      const statusEl = document.getElementById('rekapStatus');
+      statusEl.style.color = '#10b981';
+      statusEl.textContent = `Perubahan pada item #${index + 1} berhasil disimpan dan CRC Used / Zinc Used diperbarui otomatis.`;
+    }
+  }
+
+  function downloadBlob(blob, filename) {
+    const url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  function validateProduction() {
+    const values={prodWeight:[0.000001,1e9],thickness:[0.001,10],width:[1,3000],coating:[0,2000],density:[1,20]};
+    for(const [id,[min,max]] of Object.entries(values)) {
+      const el=document.getElementById(id), v=parseFormattedNumber(el.value);
+      if(!Number.isFinite(v)||v<min||v>max) {
+        alert(`Input ${id} harus berupa angka valid antara ${min} dan ${max}.`); el.focus(); return false;
+      }
+    }
+    const factor=Number(document.getElementById('drossFactor').value);
+    if(!Number.isFinite(factor)||factor<1||factor>2) { alert('Faktor dross harus 1.00 sampai 2.00'); return false; }
+    const qty=parseFormattedNumber(document.getElementById('prodWeight').value)*(document.getElementById('weightUnit').value==='ton'?1000:1);
+    if(qty>1e9) {alert('Berat dalam kg melampaui batas 1 miliar kg.');return false;}
+    return true;
+  }
+  function exportToExcel() {
+    if(!logs.length) { alert('Belum ada data rekap.'); return; }
+    const rows=[['Size','Coating (g/m2)','Qty Order (kg)','CRC Used (kg)','Zinc Used (kg)','Zinc Include Dross (kg)']];
+    let totals=[0,0,0,0];
+    for(const item of logs) {
+      const q=Number(item.qtyOrderKg),c=Number(item.crKg),z=Number(item.znKg),d=Number(item.znDrossKg);
+      if(![q,c,z,d].every(Number.isFinite)) {alert('Data rekap tidak valid. Periksa atau restore backup.');return;}
+      rows.push([String(item.size||''),Number(item.coating),q,c,z,d]);
+      [q,c,z,d].forEach((v,i)=>totals[i]+=v);
+    }
+    rows.push(['TOTAL','',...totals]);
+    const xmlEscape=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const col=n=>{let t='';for(n++;n;n=Math.floor((n-1)/26))t=String.fromCharCode(65+(n-1)%26)+t;return t;};
+    const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows.map((row,ri)=>'<row r="'+(ri+1)+'">'+row.map((v,ci)=>{const ref=col(ci)+(ri+1);return typeof v==='number'?`<c r="${ref}"><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"><is><t>${xmlEscape(v)}</t></is></c>`;}).join('')+'</row>').join('')+'</sheetData></worksheet>';
+    const files={
+      '[Content_Types].xml':'<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+      '_rels/.rels':'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+      'xl/workbook.xml':'<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Rekap Zinc" sheetId="1" r:id="rId1"/></sheets></workbook>',
+      'xl/_rels/workbook.xml.rels':'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+      'xl/worksheets/sheet1.xml':sheet
+    };
+    // Minimal ZIP writer, store method, fully offline without CDN.
+    const enc=new TextEncoder(), parts=[], central=[];let offset=0;
+    const u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+    const crc32=data=>{let crc=0xffffffff;for(const b of data){crc^=b;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;};
+    for(const [name,text] of Object.entries(files)){
+      const nb=enc.encode(name),db=enc.encode(text),crc=crc32(db);
+      const local=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...nb]);
+      parts.push(local,db);
+      central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...nb]));
+      offset+=local.length+db.length;
+    }
+    const size=central.reduce((n,p)=>n+p.length,0),end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(central.length),...u16(central.length),...u32(size),...u32(offset),...u16(0)]);
+    const stamp=new Date().toISOString().slice(0,10).replace(/-/g,'');
+    downloadBlob(new Blob([...parts,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`Rekap_CRC_Zinc_${stamp}.xlsx`);
+  }
+  function backupData() {
+    downloadBlob(new Blob([JSON.stringify({format:'fumira-crc-zinc-v3',exportedAt:new Date().toISOString(),drossFactor:DROSS_FACTOR,logs:logs.map(({_editing,...v})=>v)},null,2)],{type:'application/json'}),'Backup_FUMIRA_CRC_Zinc.json');
+  }
+  async function restoreData(file) {
+    if(!file) return;
+    try {
+      if(file.size>5e6) throw Error('File backup terlalu besar (maksimum 5 MB).');
+      const data=JSON.parse(await file.text());
+      if(data.format!=='fumira-crc-zinc-v3'||!Array.isArray(data.logs)||data.logs.length>10000) throw Error('Format backup tidak dikenal.');
+      const safe=data.logs.map(item=>{
+        const size=parseSizeParts(item.size), q=Number(item.qtyOrderKg),coat=Number(item.coating),density=Number(item.density),width=size.width,thickness=size.thickness;
+        if(![q,coat,density,width,thickness].every(Number.isFinite)||q<=0||q>1e9||coat<0||coat>2000||density<1||density>20||width<=0||width>3000||thickness<=0||thickness>10) throw Error('Backup mengandung data tidak valid.');
+        const calc=computeGiBreakdown(q,thickness,coat,density);
+        return {size:String(item.size),coating:coat,qtyOrderKg:q,density,...calc};
+      });
+      if(!confirm(`Restore ${safe.length} baris? Rekap saat ini akan diganti. Backup terlebih dahulu jika perlu.`))return;
+      const restoredFactor=Number(data.drossFactor);
+      if(Number.isFinite(restoredFactor)&&restoredFactor>=1&&restoredFactor<=2){DROSS_FACTOR=restoredFactor;document.getElementById('drossFactor').value=String(restoredFactor);}
+      logs=safe;persistLogs();renderLog();calculate();alert('Restore berhasil.');
+    } catch(e){alert('Restore gagal: '+e.message);} finally {document.getElementById('restoreFile').value='';}
+  }
+  function resetForm() {
+    document.getElementById('calcBasis').value = 'gi_target';
+    document.getElementById('prodWeight').value = '';
+    document.getElementById('weightUnit').value = 'kg';
+    document.getElementById('thickness').value = '';
+    document.getElementById('width').value = '';
+    document.getElementById('coating').value = '';
+    document.getElementById('coatingSide').value = '2sides';
+    document.getElementById('density').value = '7.85';
+    document.getElementById('drossFactor').value = '1.17'; DROSS_FACTOR=1.17;
+    calculate();
+  }
+
+  inputs.forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      if (el.classList.contains('num-input')) {
+        sanitizeNumericInput(el);
+      }
+      calculate();
+    });
+    el.addEventListener('change', calculate);
+    if (el.classList.contains('num-input')) {
+      el.addEventListener('blur', () => {
+        formatInputOnBlur(el);
+        calculate();
+      });
+    }
+  });
+
+  document.getElementById('btnSaveRekap').addEventListener('click', saveToLog);
+  document.getElementById('btnResetForm').addEventListener('click', resetForm);
+  document.getElementById('btnExportExcel').addEventListener('click', exportToExcel);
+  document.getElementById('btnBackup').addEventListener('click',backupData);
+  document.getElementById('btnRestore').addEventListener('click',()=>document.getElementById('restoreFile').click());
+  document.getElementById('restoreFile').addEventListener('change',e=>restoreData(e.target.files[0]));
+  document.getElementById('drossFactor').addEventListener('change',e=>{
+    const v=Number(e.target.value);if(!Number.isFinite(v)||v<1||v>2){alert('Faktor dross 1.00 sampai 2.00');e.target.value=DROSS_FACTOR;return;}
+    DROSS_FACTOR=v;calculate();
+  });
+  document.getElementById('btnClearLog').addEventListener('click', clearLog);
+  document.getElementById('logBody').addEventListener('input', handleRekapInput);
+  document.getElementById('logBody').addEventListener('change', handleRekapInput);
+  document.getElementById('logBody').addEventListener('click', handleRekapAction);
+
+  loadLogs();
+  renderLog();
+  calculate();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
